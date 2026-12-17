@@ -2,6 +2,7 @@
 
 **Опубликованная страница:** https://marinastepanenko.github.io/novaskill-report/
 **Исходный код:** https://github.com/MarinaStepanenko/novaskill-report
+**Google Таблица с итогами:** https://docs.google.com/spreadsheets/d/1YS6Jgr2ut0Ce88qeI11sL_AkvCchB25lI8zYgqO_GPU/edit?usp=sharing
 
 Проект состоит из двух частей:
 
