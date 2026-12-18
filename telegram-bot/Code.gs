@@ -11,13 +11,19 @@
  *   2. Сохраните проект (💾) и один раз запустите функцию setup().
  *   3. Разрешите доступ. Готово: дальше бот опрашивает Telegram раз в минуту
  *      автоматически, без участия компьютера.
+ *
+ * Скрипт работает и как отдельный проект (созданный на script.google.com),
+ * и как привязанный к таблице: таблица в любом случае находится по
+ * SPREADSHEET_ID ниже (ID из адреса таблицы между /d/ и /edit).
  */
 
 var CONFIG = {
   // Токен, который выдаёт @BotFather после команды /newbot.
   // Пример: '1234567890:AAH...'
   BOT_TOKEN: 'ВСТАВЬТЕ_СЮДА_ТОКЕН_ОТ_BOTFATHER',
-  // Название листа в этой же таблице.
+  // ID Google Таблицы, в которую бот пишет email.
+  SPREADSHEET_ID: '1YS6Jgr2ut0Ce88qeI11sL_AkvCchB25lI8zYgqO_GPU',
+  // Название листа для записей.
   SHEET_NAME: 'Задача 2'
 };
 
@@ -27,12 +33,11 @@ var PROP_OFFSET = 'telegram_offset';
    Запуск и настройка (запустить ОДИН раз вручную)
    ========================================================= */
 function setup() {
-  var token = getToken_();
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss) throw new Error('Скрипт должен быть привязан к Google Таблице: Расширения → Apps Script.');
+  getToken_();
+  var ss = getSpreadsheet_();
 
   // 1. Создаём лист «Задача 2» с шапкой, если его ещё нет.
-  var sheet = createSheet_(ss);
+  createSheet_(ss);
 
   // 2. Снимаем webhook (если был) и пропускаем старые сообщения,
   //    чтобы бот обрабатывал только новые.
@@ -127,7 +132,7 @@ function handleMessage_(msg) {
   });
 
   var sheet = getSheet_();
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getSpreadsheet_();
   var timezone = ss.getSpreadsheetTimeZone() || 'Europe/Moscow';
   var when = Utilities.formatDate(new Date(), timezone, 'dd.MM.yyyy HH:mm:ss');
   var from = formatSender_(msg);
@@ -153,13 +158,25 @@ function formatSender_(msg) {
 /* =========================================================
    Лист «Задача 2»
    ========================================================= */
+function getSpreadsheet_() {
+  // Если скрипт привязан к таблице — берём её; если это отдельный проект —
+  // открываем таблицу по ID из CONFIG.SPREADSHEET_ID.
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  if (!CONFIG.SPREADSHEET_ID) {
+    throw new Error('Укажите SPREADSHEET_ID таблицы в CONFIG (ID из её ссылки между /d/ и /edit).');
+  }
+  return SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID);
+}
+
 function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = getSpreadsheet_();
   var sheet = ss.getSheetByName(CONFIG.SHEET_NAME);
   return sheet || createSheet_(ss);
 }
 
 function createSheet_(ss) {
+  ss = ss || getSpreadsheet_();
   var sheet = ss.getSheetByName(CONFIG.SHEET_NAME);
   if (!sheet) sheet = ss.insertSheet(CONFIG.SHEET_NAME);
 
